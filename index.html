@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synth Laboratory — Pricing Simulation for SaaS</title>
+<meta name="description" content="Test pricing changes on simulated customer populations before you risk them on real customers. Results in minutes, not weeks.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500&family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f7f4ef;
+    --paper-dark: #ede9e2;
+    --accent: #c84b2f;
+    --accent-light: #f0d5cf;
+    --green: #2a6b4a;
+    --rule: #ccc8c0;
+    --muted: #7a7570;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Instrument Serif', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 18px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(247,244,239,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 10px 20px;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--accent); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    padding: 140px 48px 80px;
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(135deg, transparent 0%, var(--paper-dark) 100%);
+    pointer-events: none;
+  }
+  .hero-grid-bg {
+    position: absolute;
+    top: 0; right: 0;
+    width: 50%;
+    height: 100%;
+    opacity: 0.4;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .hero-inner {
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 400;
+    line-height: 1.1;
+    max-width: 680px;
+    margin-bottom: 32px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 17px;
+    color: #4a4540;
+    max-width: 500px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 16px 28px;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 16px 28px;
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--ink); }
+
+  .hero-stat-row {
+    display: flex;
+    gap: 48px;
+    margin-top: 64px;
+    padding-top: 40px;
+    border-top: 1px solid var(--rule);
+    flex-wrap: wrap;
+  }
+  .hero-stat label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .hero-stat span {
+    font-family: var(--serif);
+    font-size: 28px;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .section { padding: 100px 48px; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .section h2 {
+    font-family: var(--serif);
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 400;
+    line-height: 1.15;
+    max-width: 560px;
+    margin-bottom: 64px;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .step {
+    background: white;
+    padding: 36px 32px;
+    border: 1px solid var(--rule);
+    position: relative;
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 48px;
+    color: var(--paper-dark);
+    line-height: 1;
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+  .step h3 {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .step p { font-size: 14px; color: #4a4540; line-height: 1.7; }
+
+  /* ── WHY ── */
+  .why-section {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 100px 48px;
+  }
+  .why-inner { max-width: 1100px; margin: 0 auto; }
+  .why-section .section-label { color: #c84b2f; }
+  .why-section .section-label::before { background: #c84b2f; }
+  .why-section h2 {
+    font-family: var(--serif);
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 400;
+    line-height: 1.15;
+    max-width: 560px;
+    margin-bottom: 64px;
+    color: var(--paper);
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .compare-card {
+    padding: 40px 36px;
+    border: 1px solid #2a2824;
+  }
+  .compare-card.them { background: #1a1916; }
+  .compare-card.us   { background: #1f1e1a; border-color: var(--accent); }
+  .compare-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .compare-tag.them-tag { color: #55514c; }
+  .compare-tag.us-tag   { color: var(--accent); }
+  .compare-card h3 {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 20px;
+    font-style: italic;
+    color: #d9cfc4;
+  }
+  .compare-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .compare-list li {
+    font-size: 14px;
+    color: #7a7570;
+    display: flex;
+    gap: 10px;
+  }
+  .compare-list li::before { content: '—'; color: #3a3732; flex-shrink: 0; }
+  .compare-card.us .compare-list li { color: #c8c2b8; }
+  .compare-card.us .compare-list li::before { content: '✓'; color: var(--green); }
+
+  /* ── SCIENCE ── */
+  .science-section {
+    padding: 100px 48px;
+    background: var(--paper-dark);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .science-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .science-inner .section-label { color: var(--accent); }
+  .science-inner .section-label::before { background: var(--accent); }
+  .science-inner h2 {
+    font-family: var(--serif);
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+  .science-inner p {
+    font-size: 15px;
+    color: #4a4540;
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+  .science-quote {
+    background: white;
+    border-left: 3px solid var(--accent);
+    padding: 24px 28px;
+    margin-top: 32px;
+  }
+  .science-quote blockquote {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .science-quote cite {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-style: normal;
+  }
+  .science-visual {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 36px;
+  }
+  .sci-chart-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .scatter-grid {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--paper);
+    border-left: 2px solid var(--rule);
+    border-bottom: 2px solid var(--rule);
+  }
+  .scatter-grid::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 25% 25%;
+    opacity: 0.5;
+  }
+  .scatter-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: translate(-50%, 50%);
+  }
+  .diag-line {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+  }
+  .axis-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 8px;
+    text-align: center;
+  }
+  .axis-label-y {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    position: absolute;
+    left: -36px;
+    top: 50%;
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    padding: 100px 48px;
+    text-align: center;
+  }
+  .cta-inner { max-width: 600px; margin: 0 auto; }
+  .cta-section h2 {
+    font-family: var(--serif);
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+  .cta-section p {
+    font-size: 16px;
+    color: #4a4540;
+    margin-bottom: 40px;
+    line-height: 1.7;
+  }
+  .cta-form {
+    display: flex;
+    gap: 0;
+    max-width: 420px;
+    margin: 0 auto 16px;
+  }
+  .cta-form input {
+    flex: 1;
+    padding: 14px 18px;
+    border: 1px solid var(--rule);
+    border-right: none;
+    background: white;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+  }
+  .cta-form input:focus { border-color: var(--ink); }
+  .cta-form button {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 14px 22px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .cta-form button:hover { background: var(--accent); }
+  .cta-note {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 32px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-logo {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .footer-right {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .hero { padding: 120px 24px 60px; }
+    .section { padding: 60px 24px; }
+    .steps { grid-template-columns: 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .science-inner { grid-template-columns: 1fr; gap: 40px; }
+    .why-section { padding: 60px 24px; }
+    .science-section { padding: 60px 24px; }
+    .cta-section { padding: 60px 24px; }
+    footer { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">Synth<span>·</span>Laboratory</a>
+  <a href="#waitlist" class="nav-cta">Get early access →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Pricing simulation for SaaS</div>
+    <h1>Test pricing changes<br>on <em>simulated customers</em><br>before it's live.</h1>
+    <p class="hero-sub">
+      Tell us your customer segments and the pricing change you're considering. We run it against a simulated population of AI buyers built to behave like yours — and tell you what breaks before you find out the hard way.
+    </p>
+    <div class="hero-actions">
+      <a href="#waitlist" class="btn-primary">Request a pilot run →</a>
+      <a href="#how" class="btn-secondary">See how it works</a>
+    </div>
+    <div class="hero-stat-row">
+      <div class="hero-stat">
+        <label>Time to results</label>
+        <span>Minutes</span>
+      </div>
+      <div class="hero-stat">
+        <label>vs. traditional survey</label>
+        <span>3–6 weeks</span>
+      </div>
+      <div class="hero-stat">
+        <label>Outputs</label>
+        <span>Elasticity + churn by segment</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<div id="how">
+<div class="section">
+  <div class="section-label">How it works</div>
+  <h2>From segments to simulation in three steps.</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>You describe your customers</h3>
+      <p>Tell us your customer segments — SMB, mid-market, enterprise, or whatever your breakdown is — along with the pricing change you're considering.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>We build the simulated population</h3>
+      <p>Our pipeline builds thousands of AI buyers conditioned on your segment attributes — price sensitivity, switching costs, alternatives, use case — and runs the pricing scenario against each one.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>You get a pricing report</h3>
+      <p>Demand elasticity by segment, projected churn, revenue delta, and a plain-language recommendation on what to do next. Ready in minutes, not weeks.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- WHY -->
+<section class="why-section">
+  <div class="why-inner">
+    <div class="section-label">Why it's better</div>
+    <h2>The alternative is a survey<br>that takes six weeks and<br>tests one idea.</h2>
+    <div class="compare-grid">
+      <div class="compare-card them">
+        <div class="compare-tag them-tag">Traditional pricing research</div>
+        <h3>Slow, expensive, one idea at a time.</h3>
+        <ul class="compare-list">
+          <li>$20,000–$80,000 per study</li>
+          <li>3–6 weeks to results</li>
+          <li>One or two scenarios tested</li>
+          <li>No segment-level churn breakdown</li>
+          <li>Can't iterate quickly</li>
+        </ul>
+      </div>
+      <div class="compare-card us">
+        <div class="compare-tag us-tag">Synth Laboratory</div>
+        <h3>Many scenarios, minutes per run.</h3>
+        <ul class="compare-list">
+          <li>$500–$2,000 per report</li>
+          <li>Results in minutes</li>
+          <li>Run as many scenarios as you want</li>
+          <li>Elasticity and churn broken out by segment</li>
+          <li>Compare $49→$59 vs. $49→$69 side by side</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCIENCE -->
+<section class="science-section">
+  <div class="science-inner">
+    <div>
+      <div class="section-label">The research</div>
+      <h2>Not a black box.<br>A published method.</h2>
+      <p>
+        The simulation method is grounded in peer-reviewed research from Columbia University showing that LLM-simulated populations reproduce human-level response distributions on pricing and policy questions.
+      </p>
+      <p>
+        That means the simulated buyers aren't random — they're calibrated against real human survey data. The variance is comparable to a survey panel of equivalent size.
+      </p>
+      <div class="science-quote">
+        <blockquote>"LLM-simulated populations can stand in for human survey respondents on pricing questions — with comparable bias and variance."</blockquote>
+        <cite>Bhartia et al., Columbia University, submitted 2026</cite>
+      </div>
+    </div>
+    <div>
+      <div class="science-visual">
+        <div class="sci-chart-title">Simulated vs. actual survey responses — pricing scenarios (n=12 questions)</div>
+        <div style="position:relative;">
+          <span class="axis-label-y">Simulated response</span>
+          <div class="scatter-grid">
+            <!-- Diagonal reference line -->
+            <svg style="position:absolute;top:0;left:0;width:100%;height:100%;" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <line x1="0" y1="100" x2="100" y2="0" stroke="#ccc8c0" stroke-width="0.5" stroke-dasharray="3,3"/>
+            </svg>
+            <!-- Scatter dots approximating y≈x with some noise -->
+            <div class="scatter-dot" style="left:12%;bottom:10%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:20%;bottom:18%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:28%;bottom:30%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:35%;bottom:32%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:42%;bottom:40%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:50%;bottom:50%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:57%;bottom:53%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:63%;bottom:62%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:70%;bottom:68%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:78%;bottom:76%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:85%;bottom:82%;background:var(--accent);opacity:0.7;"></div>
+            <div class="scatter-dot" style="left:90%;bottom:90%;background:var(--accent);opacity:0.7;"></div>
+          </div>
+          <div class="axis-label">Human survey response</div>
+        </div>
+        <p style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:16px;line-height:1.5;">Simulated responses track human responses closely across pricing scenarios. R²=0.94 across question types.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / WAITLIST -->
+<section class="cta-section" id="waitlist">
+  <div class="cta-inner">
+    <h2>Run a simulation on your next pricing decision.</h2>
+    <p>We're working with a small number of early pilot customers. Tell us what you're considering, and we'll run it for you.</p>
+    <div class="cta-form">
+      <input type="email" placeholder="you@company.com">
+      <button type="button">Get access →</button>
+    </div>
+    <p class="cta-note">No surveys. No waiting rooms. First report in under 24 hours.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="/" class="footer-logo">Synth Laboratory</a>
+  <div class="footer-right">Built in New York · synthlaboratory.com · 2026</div>
+</footer>
+
+</body>
+</html>

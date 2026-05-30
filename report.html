@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synth Laboratory — Pricing Report: Acme Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f7f4ef;
+    --paper-dark: #ede9e2;
+    --accent: #c84b2f;
+    --accent-light: #f0d5cf;
+    --green: #2a6b4a;
+    --green-light: #d1eadc;
+    --amber: #b8860b;
+    --amber-light: #fdf3d0;
+    --rule: #ccc8c0;
+    --muted: #7a7570;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Instrument Serif', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 48px 64px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,75,47,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-family: var(--serif);
+    font-size: 38px;
+    font-weight: 400;
+    line-height: 1.15;
+    max-width: 620px;
+    margin-bottom: 24px;
+  }
+  .header h1 em {
+    font-style: italic;
+    color: #d9cfc4;
+  }
+  .header-meta {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .meta-item label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #888480;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .meta-item span {
+    font-size: 13px;
+    color: #e8e2d9;
+  }
+  .sl-badge {
+    position: absolute;
+    top: 40px; right: 64px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #888480;
+    text-align: right;
+    line-height: 1.8;
+  }
+  .sl-badge strong {
+    display: block;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    color: var(--paper);
+    font-weight: 500;
+  }
+
+  /* ── VERDICT BANNER ── */
+  .verdict {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    padding: 28px 64px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .verdict-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .verdict-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .verdict-headline {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .verdict-body {
+    font-size: 13px;
+    color: #4a3f38;
+    max-width: 720px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main { padding: 48px 64px; max-width: 1100px; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .kpi-card {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 20px 22px;
+    position: relative;
+  }
+  .kpi-card.negative { border-top: 3px solid var(--accent); }
+  .kpi-card.positive { border-top: 3px solid var(--green); }
+  .kpi-card.neutral  { border-top: 3px solid var(--amber); }
+  .kpi-card.info     { border-top: 3px solid #888; }
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: var(--serif);
+    font-size: 36px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-value.neg { color: var(--accent); }
+  .kpi-value.pos { color: var(--green); }
+  .kpi-value.amb { color: var(--amber); }
+  .kpi-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── SEGMENT TABLE ── */
+  .segment-table-wrap {
+    margin-bottom: 48px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead tr {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--rule);
+  }
+  tbody tr:hover { background: #faf8f4; }
+  tbody td {
+    padding: 14px 16px;
+    vertical-align: middle;
+  }
+  .seg-name { font-weight: 500; }
+  .seg-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.06em;
+  }
+  .badge-red   { background: var(--accent-light);  color: var(--accent); }
+  .badge-amber { background: var(--amber-light);   color: var(--amber); }
+  .badge-green { background: var(--green-light);   color: var(--green); }
+  .num { font-family: var(--mono); font-size: 12px; }
+  .num.neg { color: var(--accent); }
+  .num.pos { color: var(--green); }
+  .num.muted { color: var(--muted); }
+
+  /* ── ELASTICITY CHART ── */
+  .chart-section {
+    margin-bottom: 48px;
+  }
+  .chart-wrap {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 32px;
+  }
+  .elasticity-bars { display: flex; flex-direction: column; gap: 20px; }
+  .e-row { display: flex; align-items: center; gap: 16px; }
+  .e-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    width: 110px;
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+  .e-bar-track {
+    flex: 1;
+    height: 28px;
+    background: var(--paper-dark);
+    position: relative;
+    border-radius: 2px;
+  }
+  .e-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    padding-right: 10px;
+    justify-content: flex-end;
+    transition: width 1s ease;
+  }
+  .e-bar-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: white;
+  }
+  .e-bar-fill.smb       { background: var(--accent);  width: 76%; }
+  .e-bar-fill.midmarket { background: var(--amber);   width: 44%; }
+  .e-bar-fill.enterprise{ background: var(--green);   width: 14%; }
+  .e-ci {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    width: 120px;
+    flex-shrink: 0;
+  }
+
+  /* ── CHURN WATERFALL ── */
+  .waterfall-wrap {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 32px;
+    margin-bottom: 48px;
+  }
+  .waterfall-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 200px;
+    padding-top: 20px;
+    border-bottom: 2px solid var(--rule);
+    margin-bottom: 16px;
+  }
+  .wf-bar-group { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .wf-bar {
+    width: 100%;
+    border-radius: 2px 2px 0 0;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 6px;
+  }
+  .wf-bar-value {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .wf-bar.smb-before       { height: 120px; background: #d9d4cc; }
+  .wf-bar.smb-after        { height: 74px;  background: var(--accent); }
+  .wf-bar.mm-before        { height: 120px; background: #d9d4cc; }
+  .wf-bar.mm-after         { height: 100px; background: var(--amber); }
+  .wf-bar.ent-before       { height: 120px; background: #d9d4cc; }
+  .wf-bar.ent-after        { height: 116px; background: var(--green); }
+  .wf-bar-value.light { color: #888; }
+  .wf-bar-value.dark { color: white; }
+  .wf-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+  .wf-pair { display: flex; gap: 4px; flex: 1; }
+  .wf-legend {
+    display: flex;
+    gap: 24px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .wf-legend span { display: flex; align-items: center; gap: 6px; }
+  .wf-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 1px; }
+
+  /* ── REVENUE IMPACT ── */
+  .revenue-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .rev-card {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 24px 28px;
+  }
+  .rev-card-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .rev-card-value {
+    font-family: var(--serif);
+    font-size: 32px;
+    margin-bottom: 6px;
+  }
+  .rev-card-value.pos { color: var(--green); }
+  .rev-card-value.neg { color: var(--accent); }
+  .rev-card-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── RECOMMENDATIONS ── */
+  .rec-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 48px; }
+  .rec-item {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 18px 22px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .rec-num {
+    font-family: var(--mono);
+    font-size: 22px;
+    color: var(--rule);
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .rec-title {
+    font-weight: 500;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .rec-body { font-size: 13px; color: #4a4540; line-height: 1.6; }
+
+  /* ── METHODOLOGY ── */
+  .methodology {
+    background: var(--paper-dark);
+    border: 1px solid var(--rule);
+    padding: 28px 32px;
+    margin-bottom: 48px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #4a4540;
+  }
+  .methodology strong { color: var(--ink); font-weight: 500; }
+
+  /* ── FOOTER ── */
+  .footer {
+    border-top: 1px solid var(--rule);
+    padding: 24px 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .footer a { color: var(--muted); }
+
+  @media print {
+    .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="sl-badge">
+    <strong>SYNTH LABORATORY</strong>
+    synthlaboratory.com
+  </div>
+  <div class="header-eyebrow">Pricing Simulation Report · Run ID acme-pro-increase-001</div>
+  <h1>Pro Plan Increase<br><em>$49 → $69/mo</em> · Acme Analytics</h1>
+  <div class="header-meta">
+    <div class="meta-item"><label>Run date</label><span>May 29, 2026</span></div>
+    <div class="meta-item"><label>Population</label><span>1,500 simulated buyers (3 segments × 500)</span></div>
+    <div class="meta-item"><label>Runs</label><span>3 independent simulations · averaged</span></div>
+    <div class="meta-item"><label>Scenario</label><span>+40.8% price increase, no grandfathering, 30-day notice</span></div>
+  </div>
+</div>
+
+<!-- VERDICT BANNER -->
+<div class="verdict">
+  <div class="verdict-icon">⚠</div>
+  <div>
+    <div class="verdict-label">Simulation Verdict</div>
+    <div class="verdict-headline">Proceed with caution — SMB churn is the swing factor</div>
+    <div class="verdict-body">
+      The 40% price increase is net positive for revenue overall, but only if you can absorb projected SMB churn of ~19%. Enterprise and Mid-Market retention holds well. The highest-risk scenario: if SMB churn exceeds 25% (within the confidence interval), the increase becomes revenue-neutral. Consider grandfathering existing SMB customers or a tiered rollout by segment.
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SECTION 1: KPI SUMMARY -->
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">Executive Summary</span>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card positive">
+      <div class="kpi-label">Net MRR Delta</div>
+      <div class="kpi-value pos">+$18.4K</div>
+      <div class="kpi-sub">+6.8% vs. baseline MRR</div>
+    </div>
+    <div class="kpi-card negative">
+      <div class="kpi-label">Projected Churned Accounts</div>
+      <div class="kpi-value neg">−812</div>
+      <div class="kpi-sub">of 5,580 total accounts</div>
+    </div>
+    <div class="kpi-card neutral">
+      <div class="kpi-label">Overall Price Elasticity</div>
+      <div class="kpi-value amb">−1.14</div>
+      <div class="kpi-sub">elastic at aggregate level</div>
+    </div>
+    <div class="kpi-card info">
+      <div class="kpi-label">Breakeven Churn Rate</div>
+      <div class="kpi-value">24.1%</div>
+      <div class="kpi-sub">if SMB churns above this, go negative</div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: SEGMENT BREAKDOWN -->
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">Segment-Level Projections</span>
+  </div>
+  <div class="segment-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Segment</th>
+          <th>Current Accounts</th>
+          <th>Projected Churn</th>
+          <th>Accounts Lost</th>
+          <th>Price Elasticity</th>
+          <th>MRR Before</th>
+          <th>MRR After</th>
+          <th>MRR Delta</th>
+          <th>Risk Level</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="seg-name">Small Business</span></td>
+          <td class="num">4,200</td>
+          <td class="num neg">19.2%</td>
+          <td class="num neg">−806</td>
+          <td class="num neg">−2.31</td>
+          <td class="num muted">$205,800</td>
+          <td class="num">$275,058</td>
+          <td class="num neg">−$8,882</td>
+          <td><span class="seg-badge badge-red">HIGH</span></td>
+        </tr>
+        <tr>
+          <td><span class="seg-name">Mid-Market</span></td>
+          <td class="num">1,100</td>
+          <td class="num amb">5.1%</td>
+          <td class="num amb">−56</td>
+          <td class="num amb">−0.88</td>
+          <td class="num muted">$53,900</td>
+          <td class="num">$71,946</td>
+          <td class="num pos">+$18,046</td>
+          <td><span class="seg-badge badge-amber">MEDIUM</span></td>
+        </tr>
+        <tr>
+          <td><span class="seg-name">Enterprise</span></td>
+          <td class="num">280</td>
+          <td class="num pos">1.4%</td>
+          <td class="num pos">−4</td>
+          <td class="num pos">−0.21</td>
+          <td class="num muted">$13,720</td>
+          <td class="num">$23,184</td>
+          <td class="num pos">+$9,464</td>
+          <td><span class="seg-badge badge-green">LOW</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 3: ELASTICITY -->
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">Price Elasticity by Segment</span>
+  </div>
+  <div class="chart-section">
+    <div class="chart-wrap">
+      <p style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:24px;letter-spacing:0.06em;">ABSOLUTE VALUE OF PRICE ELASTICITY — higher bar = more sensitive to price change</p>
+      <div class="elasticity-bars">
+        <div class="e-row">
+          <span class="e-label">SMB</span>
+          <div class="e-bar-track">
+            <div class="e-bar-fill smb">
+              <span class="e-bar-label">−2.31</span>
+            </div>
+          </div>
+          <span class="e-ci">95% CI: [−2.61, −2.01]</span>
+        </div>
+        <div class="e-row">
+          <span class="e-label">MID-MARKET</span>
+          <div class="e-bar-track">
+            <div class="e-bar-fill midmarket">
+              <span class="e-bar-label">−0.88</span>
+            </div>
+          </div>
+          <span class="e-ci">95% CI: [−1.09, −0.67]</span>
+        </div>
+        <div class="e-row">
+          <span class="e-label">ENTERPRISE</span>
+          <div class="e-bar-track">
+            <div class="e-bar-fill enterprise">
+              <span class="e-bar-label">−0.21</span>
+            </div>
+          </div>
+          <span class="e-ci">95% CI: [−0.34, −0.08]</span>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:20px;">Elasticity = % demand change / % price change. Values below −1.0 indicate elastic demand (churn outpaces revenue gained). SMB is strongly elastic; Enterprise is inelastic.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 4: CHURN WATERFALL -->
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title">Retention Before / After by Segment</span>
+  </div>
+  <div class="waterfall-wrap">
+    <p style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:24px;letter-spacing:0.06em;">INDEXED ACCOUNT RETENTION (100 = full segment, shown as % retained after price change)</p>
+    <div class="waterfall-chart">
+      <div style="display:flex;gap:4px;flex:1;flex-direction:column;align-items:center;justify-content:flex-end;">
+        <div style="display:flex;gap:4px;width:100%;align-items:flex-end;height:100%;">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
+            <div class="wf-bar smb-before"><span class="wf-bar-value light" style="color:#999;font-size:10px;">100%</span></div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
+            <div class="wf-bar smb-after"><span class="wf-bar-value dark" style="color:white;font-size:10px;">80.8%</span></div>
+          </div>
+        </div>
+        <div class="wf-label">SMB</div>
+      </div>
+      <div style="display:flex;gap:4px;flex:1;flex-direction:column;align-items:center;justify-content:flex-end;">
+        <div style="display:flex;gap:4px;width:100%;align-items:flex-end;height:100%;">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
+            <div class="wf-bar mm-before"><span class="wf-bar-value light" style="color:#999;font-size:10px;">100%</span></div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
+            <div class="wf-bar mm-after"><span class="wf-bar-value dark" style="color:white;font-size:10px;">94.9%</span></div>
+          </div>
+        </div>
+        <div class="wf-label">MID-MARKET</div>
+      </div>
+      <div style="display:flex;gap:4px;flex:1;flex-direction:column;align-items:center;justify-content:flex-end;">
+        <div style="display:flex;gap:4px;width:100%;align-items:flex-end;height:100%;">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
+            <div class="wf-bar ent-before"><span class="wf-bar-value light" style="color:#999;font-size:10px;">100%</span></div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
+            <div class="wf-bar ent-after"><span class="wf-bar-value dark" style="color:white;font-size:10px;">98.6%</span></div>
+          </div>
+        </div>
+        <div class="wf-label">ENTERPRISE</div>
+      </div>
+    </div>
+    <div class="wf-legend">
+      <span><i style="background:#d9d4cc;"></i> Before price change</span>
+      <span><i style="background:var(--accent);"></i> SMB after</span>
+      <span><i style="background:var(--amber);"></i> Mid-Market after</span>
+      <span><i style="background:var(--green);"></i> Enterprise after</span>
+    </div>
+  </div>
+
+  <!-- SECTION 5: REVENUE IMPACT -->
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title">Revenue Impact</span>
+  </div>
+  <div class="revenue-grid">
+    <div class="rev-card">
+      <div class="rev-card-label">Baseline MRR (current)</div>
+      <div class="rev-card-value">$273,420</div>
+      <div class="rev-card-sub">5,580 accounts × $49/mo</div>
+    </div>
+    <div class="rev-card">
+      <div class="rev-card-label">Projected MRR (post-increase)</div>
+      <div class="rev-card-value pos">$291,820</div>
+      <div class="rev-card-sub">4,768 retained accounts × $69/mo</div>
+    </div>
+    <div class="rev-card">
+      <div class="rev-card-label">Net MRR Delta</div>
+      <div class="rev-card-value pos">+$18,400 / mo</div>
+      <div class="rev-card-sub">+6.8% revenue gain if churn stays at projected 19.2% SMB rate</div>
+    </div>
+    <div class="rev-card">
+      <div class="rev-card-label">Projected ARR Impact</div>
+      <div class="rev-card-value pos">+$220,800 / yr</div>
+      <div class="rev-card-sub">Annualized; excludes downstream expansion revenue from retained accounts</div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: RECOMMENDATIONS -->
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <span class="section-title">Recommendations</span>
+  </div>
+  <div class="rec-list">
+    <div class="rec-item">
+      <div class="rec-num">01</div>
+      <div>
+        <div class="rec-title">Grandfather existing SMB customers for 3–6 months</div>
+        <div class="rec-body">New price for new signups immediately; existing SMB accounts get a delayed transition. This reduces the projected churn spike from ~19% to an estimated 9–12% by giving customers time to see continued value. Revenue impact is slightly lower in the short term but better over 12 months.</div>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">02</div>
+      <div>
+        <div class="rec-title">Segment the rollout — go enterprise and mid-market first</div>
+        <div class="rec-body">Both segments show inelastic or near-inelastic demand. Rolling out to them first gives you 4–6 weeks of real churn data to calibrate the SMB model before you commit to that segment. If enterprise and mid-market churn comes in lower than projected, the SMB risk tolerance increases.</div>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">03</div>
+      <div>
+        <div class="rec-title">Consider a $59 interim price for SMB</div>
+        <div class="rec-body">Simulation run with a $59 price point for the SMB segment shows projected churn dropping to ~8.4%, with net MRR delta improving to +$22,100/mo. The larger jump to $69 is crossing a psychological anchor. A two-step increase ($49→$59→$69 over 12 months) preserves most of the revenue gain at significantly lower churn risk.</div>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">04</div>
+      <div>
+        <div class="rec-title">Set a churn tripwire at 14% in week 3</div>
+        <div class="rec-body">If SMB cancellation rate in the first 3 weeks exceeds 14% annualized, pause the rollout and revert SMB to $49 while keeping mid-market and enterprise at $69. This limits worst-case downside to less than −$2,000 MRR while preserving most of the upside.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METHODOLOGY NOTE -->
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <span class="section-title">Methodology</span>
+  </div>
+  <div class="methodology">
+    <strong>How this report was generated.</strong> Synth Laboratory builds a simulated population of AI customers conditioned on your segment definitions. Each simulated buyer has a persona constructed from the segment's attributes — price sensitivity, switching costs, alternatives awareness, primary use case, and decision-maker profile — and responds to the pricing scenario independently. We run 500 simulated buyers per segment across 3 independent simulation runs and average the results to reduce variance.
+    <br><br>
+    The method is grounded in peer-reviewed research (Bhartia et al., submitted 2026) showing that LLM-simulated populations reproduce human-level response distributions on pricing and policy questions, with variance comparable to real survey panels of equivalent size.
+    <br><br>
+    <strong>What this is and isn't.</strong> This report gives you a directional estimate — the kind of signal that tells you whether an idea is safe to test, likely risky, or clearly dangerous. It is not a guarantee. Actual churn will depend on execution, communication, competitive moves, and factors the simulation can't see. Use this to filter and prioritize scenarios before you run them on real customers, not to replace the judgment call.
+    <br><br>
+    <strong>Confidence intervals</strong> reflect variance across simulation runs. Wider CIs on SMB reflect higher response heterogeneity within that segment — consistent with real-world SMB pricing behavior.
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>Synth Laboratory · synthlaboratory.com · Report acme-pro-increase-001</span>
+  <span>Generated May 29, 2026 · Confidential</span>
+</div>
+
+</body>
+</html>
